@@ -27,12 +27,13 @@ describe("Detalle de la IGAE por ejercicio, millones de euros", () => {
       }
     }
   });
-  it("conserva el total funcional provisional de 2024 y su denominador", () => {
-    const { cofog } = cuentaRegional(2024)!;
-    expect(cofog.estado).toBe("Provisional");
+  it("usa el COFOG definitivo de 2024 (edición del 30/11/2026), que cuadra con el gasto SEC", () => {
+    const { cofog, operaciones } = cuentaRegional(2024)!;
+    expect([cofog.estado, cofog.fecha]).toEqual(["Definitivo", "2026-11-30"]);
     const { MD, CT } = cofog.territorios;
-    expect([MD.total, CT.total, MD.divisiones["07"], CT.divisiones["09"]]).toEqual([39233, 49980, 12534, 9514]);
-    expect(pesoFuncional(MD.divisiones["07"], MD.total)).toBeCloseTo(31.95, 2);
+    expect([MD.total, CT.total, MD.divisiones["07"], CT.divisiones["09"]]).toEqual([39177, 49964, 12521, 9412]);
+    expect([MD.total, CT.total]).toEqual([operaciones.territorios.MD.gasto, operaciones.territorios.CT.gasto]);
+    expect(pesoFuncional(MD.divisiones["07"], MD.total)).toBeCloseTo(31.96, 2);
   });
   it("convierte los millones con residentes INE y distingue la ausencia del cero", () => {
     expect(valorRegional(39177, "hab", "MD", 2024)).toBeCloseTo(5558.75, 2);
