@@ -1,0 +1,33 @@
+# Vigilante de fuentes: tres veces al año comprueba si las fuentes oficiales han publicado datos más recientes que los
+# de la web y abre un issue (etiqueta «vigilante») por cada novedad. No cambia datos ni publica nada.
+# Se puede lanzar a mano en GitHub: pestaña Actions > «Vigilante de fuentes» > Run workflow.
+# Ojo: en un repositorio público, GitHub desactiva las tareas programadas tras 60 días sin commits. Avisa por correo
+# a quien cambió por última vez el horario; se reactiva en Actions > «Vigilante de fuentes» > «Enable workflow».
+name: Vigilante de fuentes
+
+on:
+  schedule:
+    # Día 2 de febrero, junio y octubre a las 7:17 UTC: 8:17 en febrero (horario de invierno) y 9:17 en junio y octubre
+    # (horario de verano), hora peninsular. Febrero: IPC del año completo y COFOG de la IGAE (finales de noviembre).
+    # Junio: liquidaciones de Hacienda (29/05 en 2026). Octubre: sistema de financiación (finales de julio) y
+    # operaciones de la IGAE (30/09 en 2025 y 2026).
+    - cron: "17 7 2 2,6,10 *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  issues: write
+
+jobs:
+  vigilar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Comprobar fuentes y abrir avisos
+        run: python scripts/vigilar_fuentes.py --issues
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}

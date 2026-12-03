@@ -21,6 +21,8 @@ Primera versión: Madrid y Cataluña, 2022, 2023 y 2024. Proyecto hermano de `sa
   política entre dos años, «sin inflación» (euros del último año) o euros de cada año; la ficha lleva un minigráfico
   2022-2024. IPC general nacional, media anual (`python scripts/extraer_ipc.py`, igual que sanidad-ccaa); la evolución
   desde 2002 también tiene el interruptor. Saltos grandes: sin explicarlos (la fuente no lo hace).
+  Serie IPC290751 (tabla 24077, enlazada, base 2025); la de base 2021 (IPC251852) se congeló en dic. 2025. Mismas
+  subidas de precios (≤ 0,002 %): al cambiar, 38 de 1.550 cifras variaron en la última cifra.
 - Pareja comparada genérica: en `App.tsx`, `const [A, B] = CCAA` (A base: «B menos A»); colores por posición
   (`COLOR_CCAA`); competencias singulares y sus textos en `COMPETENCIAS_SINGULARES` y `COMPETENCIA_NOTA` (`datos.ts`).
   No escribir nombres de comunidades a mano en los componentes (salvo notas que son de una comunidad, como los Mossos).
@@ -64,6 +66,27 @@ Primera versión: Madrid y Cataluña, 2022, 2023 y 2024. Proyecto hermano de `sa
 - Diputaciones: Madrid es uniprovincial; las cuatro catalanas no están en estas cifras. Se avisa en el método.
 - La tabla del tuit que inspiró la web (28.142.468 / 47.156.287, 2022) no se reproduce con los datos publicados hoy.
 - `datos-originales/` no se sube a git.
+
+## Vigilante de fuentes
+
+- `scripts/vigilar_fuentes.py` (lo ejecuta `.github/workflows/vigilante.yml` el día 2 de febrero, junio y octubre,
+  7:17 UTC) compara lo que publica cada fuente con lo que tiene `src/data` y abre un issue (etiqueta `vigilante`) por
+  novedad: qué ha salido, dónde, qué descargar, a qué carpeta y qué script ejecutar. No cambia datos ni depende de
+  `datos-originales/`. Solo biblioteca estándar (lee los .xlsx de la IGAE con `zipfile`).
+- Cómo detecta (por contenido, no por bytes): portada de las liquidaciones de Hacienda («Datos hasta AAAA» e
+  «Información actualizada a…», frente a `FECHA_LIQUIDACIONES` del script: las descargas no traen la fecha; actualizarla
+  al cargar datos), enlaces `cuadros-liquidacion-AAAA.xlsx` del sistema de financiación, fila «DIC AAAA» y cifras de los
+  años de la web en `be1309.csv`, fecha de actualización y «(P)» de las hojas que usa `extraer_igae.py` (cada hoja de un
+  libro de la IGAE puede tener otra fecha), población a 1 de julio de 2002 al último año de la web (revisiones) y último
+  año completo del IPC (falla si la serie lleva más de 4 meses sin datos: posible serie congelada).
+- La IGAE de un año sin liquidación de Hacienda no se avisa (no se puede usar).
+- `www.hacienda.gob.es` (sistema de financiación) no responde desde GitHub (sanidad-ccaa, 12/2026): `solo_local=True`,
+  recordatorio en octubre y comprobación en local con `--todas`. Si otra web falla siempre desde GitHub, marcarla igual.
+- Pruebas: `--simular-desfase` (la web un periodo por detrás; en población finge una revisión del último año),
+  `--hoy AAAA-MM-DD` (recordatorios). `--issues` con `--simular-desfase` solo contra un servidor local (`GITHUB_API_URL`).
+- GitHub desactiva las tareas programadas de un repositorio público tras 60 días sin commits (avisa por correo a quien
+  cambió el horario); se reactiva en Actions → «Vigilante de fuentes» → «Enable workflow». Con tres ejecuciones al año
+  pasará a menudo: comprobarlo antes de febrero, junio y octubre.
 
 ## Comandos
 
